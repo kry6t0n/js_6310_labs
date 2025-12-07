@@ -2,7 +2,6 @@ import React, { FC } from 'react'
 
 import { Link } from 'react-router-dom'
 
-import Header from '../components/Layout/Header'
 import { useAuth } from '../contexts/AuthContext'
 import '../styles/Dashboard.css'
 
@@ -60,9 +59,10 @@ const Dashboard: FC = () => {
     }
   }
 
+  // auth context already accessed above; avoid duplicate/unused destructuring
+
   return (
     <div className="dashboard">
-      <Header />
 
       <div className="dashboard-content container">
         <div className="welcome-section">

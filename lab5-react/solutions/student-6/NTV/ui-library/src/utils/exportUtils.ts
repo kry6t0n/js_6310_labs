@@ -3,8 +3,8 @@
  */
 
 interface TopologyData {
-  nodes: any[]
-  edges: any[]
+  nodes: unknown[]
+  edges: unknown[]
 }
 
 export const exportToJson = (data: TopologyData): void => {
@@ -26,7 +26,7 @@ export const exportToJson = (data: TopologyData): void => {
   }
 }
 
-export const importFromJson = (file: File, onSetNodes: (nodes: any[]) => void, onSetEdges: (edges: any[]) => void): void => {
+export const importFromJson = (file: File, onSetNodes: (nodes: unknown[]) => void, onSetEdges: (edges: unknown[]) => void): void => {
   const reader = new FileReader()
 
   reader.onload = (event) => {

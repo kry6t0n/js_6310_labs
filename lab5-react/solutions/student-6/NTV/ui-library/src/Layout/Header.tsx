@@ -2,16 +2,24 @@ import React, { FC } from 'react'
 
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import { useAuth } from '../../contexts/AuthContext'
-import '../../styles/Header.css'
+interface User {
+  username?: string
+  role?: string
+}
 
-const Header: FC = () => {
-  const { user, logout } = useAuth()
+interface HeaderProps {
+  user?: User
+  onLogout?: () => void
+}
+
+const Header: FC<HeaderProps> = ({ user, onLogout }) => {
   const location = useLocation()
   const navigate = useNavigate()
 
   const handleLogout = (): void => {
-    logout()
+    if (onLogout) {
+      onLogout()
+    }
     navigate('/login')
   }
 

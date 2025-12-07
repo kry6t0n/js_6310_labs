@@ -1,3 +1,5 @@
+/* eslint-disable react-refresh/only-export-components */
+
 import React, { createContext, useState, useContext, useEffect, ReactNode, FC } from 'react'
 
 interface User {
@@ -110,8 +112,18 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     const foundUser = USERS.find(u => u.username === username && u.password === password)
 
     if (foundUser) {
-      // Не храним пароль в состоянии
-      const { password: _, ...userWithoutPassword } = foundUser
+      // Не храним пароль в состоянии — клонируем объект и удаляем поле password
+      const userWithoutPassword: Partial<UserWithPassword> = { ...foundUser }
+
+      try {
+        // удаляем пароль безопасно
+        if ('password' in userWithoutPassword) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          delete (userWithoutPassword as any).password
+        }
+      } catch {
+        // noop
+      }
 
       setUser(userWithoutPassword as User)
       setIsAuthenticated(true)
@@ -189,8 +201,17 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       console.error('Error saving users:', error)
     }
 
-    // Автоматически логиним пользователя
-    const { password: _, ...userWithoutPassword } = newUser
+    // Автоматически логиним пользователя — удаляем пароль перед сохранением
+    const userWithoutPassword: Partial<UserWithPassword> = { ...newUser }
+
+    try {
+      if ('password' in userWithoutPassword) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        delete (userWithoutPassword as any).password
+      }
+    } catch {
+      // noop
+    }
 
     setUser(userWithoutPassword as User)
     setIsAuthenticated(true)

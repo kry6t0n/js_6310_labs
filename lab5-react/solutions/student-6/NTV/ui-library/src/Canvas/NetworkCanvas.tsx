@@ -22,7 +22,7 @@ import {
   canConnectNodes,
   getSuggestedConnectionType,
   getConnectionStyle
-} from '../../utils/connectionLogic'
+} from '../utils/connectionLogic'
 
 interface CustomNodeData {
   label: string
@@ -38,21 +38,21 @@ interface CustomEdgeData {
   connectionType?: string
 }
 
-type CustomNode = Node<CustomNodeData>
-type CustomEdge = Edge<CustomEdgeData>
+type CustomNodeType = Node<CustomNodeData>
+type CustomEdgeType = Edge<CustomEdgeData>
 
 const nodeTypes: NodeTypes = {
   custom: CustomNode
 }
 
-const initialNodes: CustomNode[] = []
-const initialEdges: CustomEdge[] = []
+const initialNodes: CustomNodeType[] = []
+const initialEdges: CustomEdgeType[] = []
 
 const Flow: FC = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
-  const [selectedNode, setSelectedNode] = useState<CustomNode | null>(null)
-  const [selectedEdge, setSelectedEdge] = useState<CustomEdge | null>(null)
+  const [selectedNode, setSelectedNode] = useState<CustomNodeType | null>(null)
+  const [selectedEdge, setSelectedEdge] = useState<CustomEdgeType | null>(null)
 
   const onConnect = useCallback(
     (params: Connection) => {
@@ -75,7 +75,7 @@ const Flow: FC = () => {
 
       const suggestedType = getSuggestedConnectionType(sourceNode, targetNode)
 
-      const newEdge: CustomEdge = {
+      const newEdge: CustomEdgeType = {
         id: `${params.source}-${params.target}-${Date.now()}`,
         source: params.source,
         target: params.target,
@@ -87,7 +87,7 @@ const Flow: FC = () => {
         style: getConnectionStyle(suggestedType, 'active')
       }
 
-      setEdges((eds) => addEdge(newEdge, eds) as CustomEdge[])
+      setEdges((eds) => addEdge(newEdge, eds) as CustomEdgeType[])
       setSelectedNode(null)
       setSelectedEdge(newEdge)
     },
@@ -95,17 +95,17 @@ const Flow: FC = () => {
   )
 
   const onNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
-    setSelectedNode(node as CustomNode)
+    setSelectedNode(node as CustomNodeType)
     setSelectedEdge(null)
   }, [])
 
   const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => {
-    setSelectedEdge(edge as CustomEdge)
+    setSelectedEdge(edge as CustomEdgeType)
     setSelectedNode(null)
   }, [])
 
   const addNode = useCallback((type: string) => {
-    const newNode: CustomNode = {
+    const newNode: CustomNodeType = {
       id: `${type}-${Date.now()}`,
       type: 'custom',
       position: { x: Math.random() * 400, y: Math.random() * 400 },
@@ -120,6 +120,20 @@ const Flow: FC = () => {
 
     setNodes((nds) => nds.concat(newNode))
   }, [setNodes])
+
+  // Keep global references so Editor can access current canvas state when saving
+  // (Editor listens for a global 'saveProject' event and reads window.__editorNodes / __editorEdges)
+  React.useEffect(() => {
+    const w = window as unknown as { __editorNodes?: CustomNodeType[] }
+
+    w.__editorNodes = nodes
+  }, [nodes])
+
+  React.useEffect(() => {
+    const w = window as unknown as { __editorEdges?: CustomEdgeType[] }
+
+    w.__editorEdges = edges
+  }, [edges])
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>

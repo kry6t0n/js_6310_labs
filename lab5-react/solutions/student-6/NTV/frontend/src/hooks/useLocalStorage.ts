@@ -2,7 +2,7 @@
  * Кастомный хук для работы с localStorage
  */
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 interface UseLocalStorageReturn<T> {
   value: T

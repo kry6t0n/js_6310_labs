@@ -15,6 +15,7 @@ describe('Modal Component', () => {
         Test content
       </Modal>
     )
+
     expect(container).toBeDefined()
   })
 
@@ -25,6 +26,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const modalOverlay = container.querySelector('.modal-overlay')
+
     expect(modalOverlay).toBeInTheDocument()
   })
 
@@ -35,6 +37,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const modalOverlay = container.querySelector('.modal-overlay')
+
     expect(modalOverlay).not.toBeInTheDocument()
   })
 
@@ -54,6 +57,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const modalHeader = container.querySelector('.modal-header')
+
     expect(modalHeader).not.toBeInTheDocument()
   })
 
@@ -73,6 +77,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const overlay = container.querySelector('.modal-overlay')
+
     expect(overlay).toBeInTheDocument()
     
     fireEvent.click(overlay!)
@@ -86,6 +91,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const closeButton = screen.getByRole('button')
+
     expect(closeButton).toBeInTheDocument()
     
     fireEvent.click(closeButton)
@@ -99,6 +105,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const modalContent = container.querySelector('.modal-content')
+
     expect(modalContent).toBeInTheDocument()
     
     fireEvent.click(modalContent!)
@@ -136,6 +143,7 @@ describe('Modal Component', () => {
       </Modal>
     )
     const closeButton = screen.getByRole('button')
+
     expect(closeButton).toHaveTextContent('✕')
   })
 })

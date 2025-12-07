@@ -1,3 +1,6 @@
+import React from 'react'
+
+import { Header as UILibHeader } from '@my-app/ui-library'
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom'
 
 import { AuthProvider, useAuth } from './contexts/AuthContext'
@@ -6,7 +9,14 @@ import Admin from './pages/Admin'
 import Dashboard from './pages/Dashboar'
 import Editor from './pages/Editor'
 import Login from './pages/Login'
+
 import './styles/globals.css'
+
+const HeaderWrapper: React.FC = () => {
+  const { user, logout } = useAuth()
+
+  return <UILibHeader user={user ?? undefined} onLogout={logout} />
+}
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -47,6 +57,8 @@ const App: React.FC = () => {
     <AuthProvider>
       <Router>
         <div className="app">
+          {/* Header wrapper: get user/logout from auth and pass to library Header */}
+          <HeaderWrapper />
           <Routes>
             <Route
               path="/login"

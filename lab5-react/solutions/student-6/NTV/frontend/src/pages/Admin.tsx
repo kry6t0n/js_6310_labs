@@ -1,8 +1,8 @@
 import React, { useState, useEffect, FC } from 'react'
 
+// Header is rendered globally in App; remove local import to avoid duplicate
 import { useNavigate } from 'react-router-dom'
 
-import Header from '../components/Layout/Header'
 import { useAuth } from '../contexts/AuthContext'
 import '../styles/Admin.css'
 
@@ -98,7 +98,6 @@ const Admin: FC = () => {
 
   return (
     <div className="admin-page">
-      <Header />
 
       <div className="admin-container">
         <div className="admin-header">

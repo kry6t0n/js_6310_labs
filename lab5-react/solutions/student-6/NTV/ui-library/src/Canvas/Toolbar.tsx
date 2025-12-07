@@ -1,9 +1,9 @@
-import React, { useRef, useState, useEffect, FC, RefObject, ChangeEvent } from 'react'
+import { useRef, useState, useEffect, FC, ChangeEvent } from 'react'
 
 import { Node, Edge } from 'reactflow'
 
-import { CONNECTION_TYPES, CONNECTION_STYLES, getConnectionStyle, getEdgeInfo } from '../../utils/connectionLogic'
-import { exportToJson, importFromJson } from '../../utils/exportUtils'
+import { CONNECTION_STYLES, getConnectionStyle } from '../utils/connectionLogic'
+import { exportToJson, importFromJson } from '../utils/exportUtils'
 
 interface ToolbarProps {
   onAddNode: (type: string) => void
@@ -34,15 +34,25 @@ const Toolbar: FC<ToolbarProps> = ({
   const [editError, setEditError] = useState('')
   const [localIP, setLocalIP] = useState('')
   const [localMask, setLocalMask] = useState('')
+  const [edgeType, setEdgeType] = useState<string>('physical')
+  const [edgeStatus, setEdgeStatus] = useState<string>('active')
 
-  // Синхронизируем локальное состояние с selectedNode
   useEffect(() => {
     if (selectedNode) {
-      setLocalIP(selectedNode.data?.ip || '')
-      setLocalMask(selectedNode.data?.mask || '')
+      const nd = selectedNode.data as { ip?: string; mask?: string; type?: string }
+
+      setLocalIP(nd?.ip || '')
+      setLocalMask(nd?.mask || '')
       setEditError('')
     }
-  }, [selectedNode?.id])
+
+    if (selectedEdge) {
+      const data = (selectedEdge.data as { connectionType?: string; status?: string }) || {}
+
+      setEdgeType(data.connectionType || 'physical')
+      setEdgeStatus(data.status || 'active')
+    }
+  }, [selectedNode, selectedEdge])
 
   const handleExport = (): void => {
     exportToJson({ nodes, edges })
@@ -89,8 +99,8 @@ const Toolbar: FC<ToolbarProps> = ({
 
     return nodes.some(node =>
       node.id !== nodeId &&
-      node.data?.ip === ip &&
-      node.data?.type !== 'network'
+      (node.data as { ip?: string; type?: string })?.ip === ip &&
+      (node.data as { type?: string })?.type !== 'network'
     )
   }
 
@@ -170,6 +180,21 @@ const Toolbar: FC<ToolbarProps> = ({
             width: '100%',
             padding: '10px',
             marginBottom: '8px',
+            background: '#2563eb',
+            color: 'white',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: 'pointer'
+          }}
+          onClick={() => window.dispatchEvent(new Event('saveProject'))}
+        >
+          💾 Save Project
+        </button>
+        <button
+          style={{
+            width: '100%',
+            padding: '10px',
+            marginBottom: '8px',
             background: '#3b82f6',
             color: 'white',
             border: 'none',
@@ -212,9 +237,9 @@ const Toolbar: FC<ToolbarProps> = ({
         }}>
           <h4 style={{ marginBottom: '12px', color: '#1e293b' }}>Node Properties</h4>
           <div style={{ marginBottom: '12px' }}>
-            <label style={{ fontSize: '12px', color: '#64748b' }}>Type: {selectedNode.data?.type}</label>
+            <label style={{ fontSize: '12px', color: '#64748b' }}>Type: {(selectedNode.data as { type?: string })?.type}</label>
           </div>
-          {selectedNode.data?.type !== 'network' && (
+          {(selectedNode.data as { type?: string })?.type !== 'network' && (
             <>
               <input
                 type="text"
@@ -247,6 +272,58 @@ const Toolbar: FC<ToolbarProps> = ({
                   {editError}
                 </div>
               )}
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  onClick={() => {
+                    // Validate inputs
+                    if (!validateIP(localIP)) {
+                      setEditError('Invalid IP address')
+
+                      return
+                    }
+
+                    if (!validateMask(localMask)) {
+                      setEditError('Invalid subnet mask')
+
+                      return
+                    }
+
+                    if (isIPDuplicate(localIP, (selectedNode.id as string))) {
+                      setEditError('IP address is already used by another device')
+
+                      return
+                    }
+
+                    // Apply changes to nodes
+                    const updated = nodes.map(n => {
+                      if (n.id === selectedNode.id) {
+                        const newData = { ...(n.data as { ip?: string; mask?: string }), ip: localIP, mask: localMask }
+
+                        return { ...n, data: newData }
+                      }
+
+                      return n
+                    })
+
+                    onSetNodes(updated)
+                    setEditError('')
+                  }}
+                  style={{ flex: 1, padding: '8px', background: '#10b981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                >
+                  Apply
+                </button>
+                <button
+                  onClick={() => {
+                    // Reset inputs to node values
+                    setLocalIP((selectedNode.data as { ip?: string })?.ip || '')
+                    setLocalMask((selectedNode.data as { mask?: string })?.mask || '')
+                    setEditError('')
+                  }}
+                  style={{ padding: '8px', background: '#e2e8f0', color: '#0f1724', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                >
+                  Reset
+                </button>
+              </div>
             </>
           )}
         </div>
@@ -262,6 +339,67 @@ const Toolbar: FC<ToolbarProps> = ({
           <div style={{ fontSize: '12px', color: '#64748b' }}>
             <p>From: {selectedEdge.source}</p>
             <p>To: {selectedEdge.target}</p>
+          </div>
+          <div style={{ marginTop: '12px' }}>
+            <label style={{ fontSize: '12px', color: '#64748b' }}>Connection Type</label>
+            <select
+              value={edgeType}
+              onChange={(e) => setEdgeType(e.target.value)}
+              style={{ width: '100%', padding: '8px', marginTop: '6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}
+            >
+              { (Object.keys(CONNECTION_STYLES) as Array<keyof typeof CONNECTION_STYLES>).map(key => (
+                <option key={String(key)} value={String(key)}>{CONNECTION_STYLES[key].label || String(key)}</option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ marginTop: '12px' }}>
+            <label style={{ fontSize: '12px', color: '#64748b' }}>Status</label>
+            <select
+              value={edgeStatus}
+              onChange={(e) => setEdgeStatus(e.target.value)}
+              style={{ width: '100%', padding: '8px', marginTop: '6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="error">Error</option>
+            </select>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+            <button
+              onClick={() => {
+                // apply changes to the selected edge
+                const updated = edges.map(e => {
+                  if (e.id === selectedEdge.id) {
+                    const newData = { ...(e.data as { connectionType?: string; status?: string }), connectionType: edgeType, status: edgeStatus }
+
+                    return {
+                      ...e,
+                      data: newData,
+                      style: getConnectionStyle(edgeType, edgeStatus)
+                    }
+                  }
+
+                  return e
+                })
+
+                onSetEdges(updated)
+              }}
+              style={{ flex: 1, padding: '8px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+            >
+              Apply
+            </button>
+            <button
+              onClick={() => {
+                // reset to defaults
+                setEdgeType('physical')
+                setEdgeStatus('active')
+              }}
+              style={{ padding: '8px', background: '#e2e8f0', color: '#0f1724', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+            >
+              Reset
+            </button>
           </div>
         </div>
       )}

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-require-imports */
+
 import React from 'react'
 
 import { render, screen } from '@testing-library/react'
@@ -26,7 +28,6 @@ const getTestRoute = () => (global as any).__TEST_ROUTE || '/'
 
 jest.mock('react-router-dom', () => {
   const actual = jest.requireActual('react-router-dom')
-  const React = require('react')
 
   return {
     ...actual,
@@ -34,7 +35,8 @@ jest.mock('react-router-dom', () => {
       // Call getter function to get current route
       const route = getTestRoute()
 
-      return React.createElement(actual.MemoryRouter, { initialEntries: [route] }, children)
+  // use the React already imported at top of the file
+  return React.createElement(actual.MemoryRouter, { initialEntries: [route] }, children)
     },
   }
 })

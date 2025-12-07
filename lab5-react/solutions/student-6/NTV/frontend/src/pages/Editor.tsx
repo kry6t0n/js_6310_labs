@@ -1,9 +1,8 @@
 import React, { useState, useEffect, FC } from 'react'
 
-import NetworkCanvas from '../components/Canvas/NetworkCanvas'
-import Header from '../components/Layout/Header'
+import { NetworkCanvas, validateConnections } from '@my-app/ui-library'
+
 import { useAuth } from '../contexts/AuthContext'
-import { validateConnections } from '../utils/connectionLogic'
 import projectService from '../utils/projectService'
 import '../styles/Editor.css'
 
@@ -63,9 +62,7 @@ const Editor: FC = () => {
     return () => window.removeEventListener('saveProject', handleSaveEvent)
   }, [])
 
-  const handleSaveProject = (): void => {
-    setShowSaveDialog(true)
-  }
+  // handleSaveProject removed — save is handled by toolbar saveProject event
 
   const checkDuplicateIPs = (nodes: Node[]): ValidationResult => {
     // Фильтруем устройства (не сеть) с IP адресами
@@ -173,7 +170,9 @@ const Editor: FC = () => {
         setSaveStatus('')
         setSaveError('')
       }, 2000)
-    } catch (error) {
+    } catch (err) {
+      // keep error for debugging if needed
+      void err
       setSaveStatus('error')
       setSaveError('Failed to save project')
     }
@@ -181,7 +180,6 @@ const Editor: FC = () => {
 
   return (
     <div className="editor-container">
-      <Header />
       <NetworkCanvas />
 
       {showSaveDialog && (

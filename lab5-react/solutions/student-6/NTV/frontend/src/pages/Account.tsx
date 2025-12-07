@@ -1,8 +1,8 @@
 import React, { useState, useEffect, FC } from 'react'
 
+// Header rendered globally in App; local import removed
 import { useNavigate } from 'react-router-dom'
 
-import Header from '../components/Layout/Header'
 import { useAuth } from '../contexts/AuthContext'
 import projectService from '../utils/projectService'
 import '../styles/Account.css'
@@ -34,14 +34,9 @@ const Account: FC = () => {
   })
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
 
-  useEffect(() => {
-    // Загружаем проекты при открытии страницы
-    if (user?.id) {
-      loadProjects()
-    }
-  }, [user])
+  // Загружаем проекты при открытии страницы
 
-  const loadProjects = (): void => {
+  const loadProjects = React.useCallback((): void => {
     try {
       const projects = projectService.getUserProjects(user!.id)
 
@@ -53,7 +48,13 @@ const Account: FC = () => {
     } catch (error) {
       console.error('Error loading projects:', error)
     }
-  }
+  }, [user])
+
+  useEffect(() => {
+    if (user?.id) {
+      loadProjects()
+    }
+  }, [user, loadProjects])
 
   const handleDeleteProject = (projectId: string): void => {
     try {
@@ -65,11 +66,7 @@ const Account: FC = () => {
     }
   }
 
-  const handleOpenProject = (projectId: string): void => {
-    // Сохраняем текущий проект ID в sessionStorage для загрузки в Editor
-    sessionStorage.setItem('currentProjectId', projectId)
-    navigate('/editor')
-  }
+  // handleOpenProject removed — projects now open via card actions that call navigate directly
 
   const handleExportProject = (project: Project): void => {
     const dataStr = JSON.stringify({
@@ -97,9 +94,10 @@ const Account: FC = () => {
     })
   }
 
+  // auth context already accessed above; avoid duplicate/unused destructuring
+
   return (
     <div className="account-page">
-      <Header />
 
       <div className="account-content">
         <div className="profile-section">

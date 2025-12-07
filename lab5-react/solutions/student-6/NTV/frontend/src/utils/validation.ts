@@ -137,49 +137,55 @@ export interface TopologyValidationResult {
   errors: string[]
 }
 
-export const validateTopologyData = (data: any): TopologyValidationResult => {
+export const validateTopologyData = (data: unknown): TopologyValidationResult => {
   const errors: string[] = []
 
   if (!data || typeof data !== 'object') {
     return { isValid: false, errors: ['Topology data must be an object'] }
   }
 
-  if (!Array.isArray(data.nodes)) {
+  const asAny = data as { nodes?: unknown; edges?: unknown }
+
+  if (!Array.isArray(asAny.nodes)) {
     errors.push('Topology must have a nodes array')
   }
 
-  if (!Array.isArray(data.edges)) {
+  if (!Array.isArray(asAny.edges)) {
     errors.push('Topology must have an edges array')
   }
 
-  if (Array.isArray(data.nodes)) {
-    data.nodes.forEach((node: any, index: number) => {
-      if (!node.id) {
+  if (Array.isArray(asAny.nodes)) {
+    asAny.nodes.forEach((node: unknown, index: number) => {
+      const n = node as { id?: string; position?: unknown; data?: unknown }
+
+      if (!n.id) {
         errors.push(`Node at index ${index} must have an id`)
       }
 
-      if (!node.position || typeof node.position !== 'object') {
-        errors.push(`Node ${node.id} must have a position object`)
+      if (!n.position || typeof n.position !== 'object') {
+        errors.push(`Node ${n.id || index} must have a position object`)
       }
 
-      if (!node.data || typeof node.data !== 'object') {
-        errors.push(`Node ${node.id} must have a data object`)
+      if (!n.data || typeof n.data !== 'object') {
+        errors.push(`Node ${n.id || index} must have a data object`)
       }
     })
   }
 
-  if (Array.isArray(data.edges)) {
-    data.edges.forEach((edge: any, index: number) => {
-      if (!edge.id) {
+  if (Array.isArray(asAny.edges)) {
+    asAny.edges.forEach((edge: unknown, index: number) => {
+      const e = edge as { id?: string; source?: unknown; target?: unknown }
+
+      if (!e.id) {
         errors.push(`Edge at index ${index} must have an id`)
       }
 
-      if (!edge.source) {
-        errors.push(`Edge ${edge.id} must have a source`)
+      if (!e.source) {
+        errors.push(`Edge ${e.id || index} must have a source`)
       }
 
-      if (!edge.target) {
-        errors.push(`Edge ${edge.id} must have a target`)
+      if (!e.target) {
+        errors.push(`Edge ${e.id || index} must have a target`)
       }
     })
   }
